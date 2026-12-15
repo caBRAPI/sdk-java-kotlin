@@ -10,13 +10,13 @@ public class Stores {
 
     // SERVER-SIDE (requer CABRAPI_KEY no .env)
     static caBRAPI server() {
-        return new caBRAPI(new CoreClient.Options(CoreClient.Mode.PRIVATE)
+        return new caBRAPI(new CoreClient.Options()
             .apiKey(System.getenv("CABRAPI_KEY")));
     }
 
     // CLIENT-SIDE (publico, sem autenticacao)
     static caBRAPI client() {
-        return new caBRAPI(new CoreClient.Options(CoreClient.Mode.PUBLIC));
+        return new caBRAPI(new CoreClient.Options());
     }
 
     public static void main(String[] args) throws Exception {

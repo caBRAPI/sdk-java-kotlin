@@ -23,17 +23,14 @@ public class WebhooksModule {
     }
 
     public HttpResponse get(String storeId) throws Exception {
-        core.assertPrivate();
         return core.getHttp().get("/stores/" + storeId + "/webhooks");
     }
 
     public HttpResponse create(String storeId, CreateWebhookRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().post("/stores/" + storeId + "/webhooks", input);
     }
 
     public HttpResponse delete(String storeId, DeleteWebhookRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().delete("/stores/" + storeId + "/webhooks", input);
     }
 

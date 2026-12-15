@@ -1,6 +1,8 @@
 package br.com.cabrapi.sdk.client;
 
 import br.com.cabrapi.sdk.util.Json;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -126,20 +128,12 @@ public class HttpClient {
         return send("DELETE", path, body, null);
     }
 
+    @Getter
+    @AllArgsConstructor
     public static class HttpResponse {
         private final int status;
         private final String body;
         private final Map<String, String> headers;
-
-        public HttpResponse(int status, String body, Map<String, String> headers) {
-            this.status = status;
-            this.body = body;
-            this.headers = headers;
-        }
-
-        public int getStatus() { return status; }
-        public String getBody() { return body; }
-        public Map<String, String> getHeaders() { return headers; }
 
         public <T> T parse(Class<T> clazz) {
             if (body == null || body.isEmpty()) return null;

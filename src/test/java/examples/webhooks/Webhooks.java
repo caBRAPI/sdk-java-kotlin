@@ -9,7 +9,7 @@ import java.util.Map;
 public class Webhooks {
 
     static caBRAPI server() {
-        return new caBRAPI(new CoreClient.Options(CoreClient.Mode.PRIVATE)
+        return new caBRAPI(new CoreClient.Options()
             .apiKey(System.getenv("CABRAPI_KEY")));
     }
 

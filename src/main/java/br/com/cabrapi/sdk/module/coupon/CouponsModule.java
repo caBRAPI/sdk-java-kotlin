@@ -15,7 +15,6 @@ public class CouponsModule {
     }
 
     public HttpResponse get(String storeId, GetCouponsRequest input) throws Exception {
-        core.assertPrivate();
         Map<String, Object> params = new HashMap<>();
         if (input != null) {
             if (input.getPage() != null) params.put("page", input.getPage());
@@ -33,27 +32,22 @@ public class CouponsModule {
     }
 
     public HttpResponse getById(String storeId, String couponId) throws Exception {
-        core.assertPrivate();
         return core.getHttp().get("/stores/" + storeId + "/coupons/uuid/" + couponId);
     }
 
     public HttpResponse create(String storeId, CreateCouponRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().post("/stores/" + storeId + "/coupons", input);
     }
 
     public HttpResponse update(String storeId, String couponId, UpdateCouponRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().put("/stores/" + storeId + "/coupons/" + couponId, input);
     }
 
     public HttpResponse delete(String storeId, String couponId) throws Exception {
-        core.assertPrivate();
         return core.getHttp().delete("/stores/" + storeId + "/coupons/" + couponId);
     }
 
     public HttpResponse reorder(String storeId, List<String> couponIds) throws Exception {
-        core.assertPrivate();
         Map<String, Object> body = new HashMap<>();
         body.put("couponIds", couponIds);
         return core.getHttp().put("/stores/" + storeId + "/coupons/reorder", body);

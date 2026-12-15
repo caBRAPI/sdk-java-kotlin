@@ -9,12 +9,12 @@ import java.util.*;
 public class Coupons {
 
     static caBRAPI server() {
-        return new caBRAPI(new CoreClient.Options(CoreClient.Mode.PRIVATE)
+        return new caBRAPI(new CoreClient.Options()
             .apiKey(System.getenv("CABRAPI_KEY")));
     }
 
     static caBRAPI client() {
-        return new caBRAPI(new CoreClient.Options(CoreClient.Mode.PUBLIC));
+        return new caBRAPI(new CoreClient.Options());
     }
 
     public static void main(String[] args) throws Exception {

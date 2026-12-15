@@ -1,13 +1,15 @@
 package br.com.cabrapi.sdk.model.product;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Accessors(chain = true)
 public class ReorderProductsResponse {
     private boolean status;
     private String code;
-
-    public ReorderProductsResponse() {}
-
-    public boolean isStatus() { return status; }
-    public void setStatus(boolean status) { this.status = status; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
 }
