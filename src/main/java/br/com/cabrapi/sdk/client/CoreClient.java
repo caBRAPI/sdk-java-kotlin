@@ -1,19 +1,18 @@
 package br.com.cabrapi.sdk.client;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 public class CoreClient {
 
-    public enum Mode {
-        PUBLIC,
-        PRIVATE
-    }
-
+    @Getter
+    @NoArgsConstructor
     public static class Options {
-        private Mode mode;
         private String apiKey;
         private String baseURL;
 
-        public Options(Mode mode) {
-            this.mode = mode;
+        public Options(String apiKey) {
+            this.apiKey = apiKey;
         }
 
         public Options apiKey(String apiKey) {
@@ -25,39 +24,16 @@ public class CoreClient {
             this.baseURL = baseURL;
             return this;
         }
-
-        public Mode getMode() { return mode; }
-        public String getApiKey() { return apiKey; }
-        public String getBaseURL() { return baseURL; }
     }
 
+    @Getter
     private final HttpClient http;
-    private final Mode mode;
 
     public CoreClient(Options options) {
-        this.mode = options.getMode();
         this.http = new HttpClient(
             options.getBaseURL(),
             options.getApiKey(),
             HttpClient.DEFAULT_TIMEOUT
         );
-    }
-
-    public boolean isPrivate() {
-        return mode == Mode.PRIVATE;
-    }
-
-    public boolean isPublic() {
-        return mode == Mode.PUBLIC;
-    }
-
-    public void assertPrivate() {
-        if (!isPrivate()) {
-            throw new IllegalStateException("Este método é privado e não pode ser usado no modo público.");
-        }
-    }
-
-    public HttpClient getHttp() {
-        return http;
     }
 }

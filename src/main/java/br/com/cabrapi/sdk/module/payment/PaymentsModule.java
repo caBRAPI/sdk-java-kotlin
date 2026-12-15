@@ -15,7 +15,6 @@ public class PaymentsModule {
     }
 
     public HttpResponse get(String storeId, GetPaymentsRequest input) throws Exception {
-        core.assertPrivate();
         Map<String, Object> params = new HashMap<>();
         if (input != null) {
             if (input.getPage() != null) params.put("page", input.getPage());
@@ -29,7 +28,6 @@ public class PaymentsModule {
     }
 
     public HttpResponse filter(String storeId, FilterPaymentsRequest input) throws Exception {
-        core.assertPrivate();
         Map<String, Object> params = new HashMap<>();
         if (input != null) {
             putIf(params, "id", input.getId());
@@ -64,12 +62,10 @@ public class PaymentsModule {
     }
 
     public HttpResponse update(String storeId, String paymentId, UpdatePaymentRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().put("/stores/" + storeId + "/payments/" + paymentId, input);
     }
 
     public HttpResponse delete(String storeId, String paymentId) throws Exception {
-        core.assertPrivate();
         return core.getHttp().delete("/stores/" + storeId + "/payments/" + paymentId);
     }
 

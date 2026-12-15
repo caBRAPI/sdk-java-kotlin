@@ -32,22 +32,18 @@ public class CategoriesModule {
     }
 
     public HttpResponse create(String storeId, CreateCategoryRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().post("/stores/" + storeId + "/categories", input);
     }
 
     public HttpResponse update(String storeId, String categoryId, UpdateCategoryRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().put("/stores/" + storeId + "/categories/" + categoryId, input);
     }
 
     public HttpResponse delete(String storeId, String categoryId) throws Exception {
-        core.assertPrivate();
         return core.getHttp().delete("/stores/" + storeId + "/categories/" + categoryId);
     }
 
     public HttpResponse reorder(String storeId, List<String> categoryIds) throws Exception {
-        core.assertPrivate();
         Map<String, Object> body = new HashMap<>();
         body.put("categoryIds", categoryIds);
         return core.getHttp().put("/stores/" + storeId + "/categories/reorder", body);

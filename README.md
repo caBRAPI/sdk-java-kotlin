@@ -8,7 +8,6 @@ The SDK provides a modern, unified, and strongly typed interface for integration
 
 * [Installation](#-installation)
 * [Getting Started](#-getting-started)
-* [Authentication Modes](#-authentication-modes)
 * [Configuration](#-configuration)
 * [Available Modules](#-available-modules)
 * [Requirements](#-requirements)
@@ -80,113 +79,91 @@ dependencies {
 
 # 🚀 Getting Started
 
-## Server application (`PRIVATE`)
+## With API Key
 
 ```java
 import br.com.cabrapi.sdk.caBRAPI;
 import br.com.cabrapi.sdk.client.CoreClient;
 
+// Shorthand
+caBRAPI api = new caBRAPI("YOUR_API_KEY");
+
+// Or with CoreClient.Options
 caBRAPI api = new caBRAPI(
-    new CoreClient.Options(CoreClient.Mode.PRIVATE)
+    new CoreClient.Options()
         .apiKey("YOUR_API_KEY")
 );
 ```
 
-## Client application (`PUBLIC`)
+## Without API Key (public endpoints)
 
 ```java
 import br.com.cabrapi.sdk.caBRAPI;
 import br.com.cabrapi.sdk.client.CoreClient;
 
-caBRAPI api = new caBRAPI(
-    new CoreClient.Options(CoreClient.Mode.PUBLIC)
-);
+caBRAPI api = new caBRAPI(new CoreClient.Options());
 ```
-
----
-
-# 🔐 Authentication Modes
-
-The SDK offers two authentication modes, allowing it to be used in both client and server applications.
-
-| Mode      | Recommended for                                                     |
-| --------- | ------------------------------------------------------------------- |
-| `PUBLIC`  | Client applications that do not use an API key.                      |
-| `PRIVATE` | Server applications that use an API key for authentication.         |
 
 ---
 
 # 💻 Usage Examples
 
-## 🔒 Server application (`PRIVATE`)
+## 🔒 Authenticated requests
 
 Ideal for administrative operations and protected access to API resources.
 
 ```java
 import br.com.cabrapi.sdk.caBRAPI;
-import br.com.cabrapi.sdk.client.CoreClient;
 import br.com.cabrapi.sdk.model.store.*;
 
-caBRAPI api = new caBRAPI(
-    new CoreClient.Options(CoreClient.Mode.PRIVATE)
-        .apiKey("YOUR_API_KEY")
-);
+caBRAPI api = new caBRAPI("YOUR_API_KEY");
 
 // List stores
-GetStoresResponse stores =
-    api.stores().get(new GetStoresRequest(1, 10));
+api.stores().get(new GetStoresRequest(1, 10));
 
 // Get a store
-GetStoreByIdResponse store =
-    api.stores().getById("store-id");
+api.stores().getById("store-id");
 
 // Create a store
-CreateStoreResponse created =
-    api.stores().create(
-        new CreateStoreRequest(StoreTemplate.PERSONALIZADO)
-            .name("My Store")
-    );
+api.stores().create(
+    new CreateStoreRequest()
+        .setName("My Store")
+        .setTemplate(StoreTemplate.PERSONALIZADO)
+);
 ```
 
-## 🌐 Client application (`PUBLIC`)
-
-Ideal for web, desktop, and mobile applications.
+## 🌐 Public endpoints
 
 ```java
-caBRAPI api = new caBRAPI(
-    new CoreClient.Options(CoreClient.Mode.PUBLIC)
-);
+caBRAPI api = new caBRAPI(new CoreClient.Options());
 
 // List products
-GetProductsResponse products =
-    api.products().get(
-        "store-id",
-        new GetProductsRequest(1, 20)
-    );
+api.products().get(
+    "store-id",
+    new GetProductsRequest(1, 20)
+);
 
 // Create payment
-CreatePaymentResponse payment =
-    api.payments().create(
-        "store-id",
-        new CreatePaymentRequest()
-            .name("John Doe")
-            .email("john@email.com")
-            .gateway(PaymentCreateGateway.MERCADOPAGO_ORDER_PIX)
-    );
+api.payments().create(
+    "store-id",
+    new CreatePaymentRequest()
+        .setName("John Doe")
+        .setEmail("john@email.com")
+        .setGateway(PaymentCreateGateway.MERCADOPAGO_ORDER_PIX)
+);
 ```
 
 It is also possible to use Asaas as a payment gateway:
 
 ```java
 // Create payment via Asaas (PIX)
-CreatePaymentResponse payment =
-    api.payments().create(
-        "store-id",
-        new CreatePaymentRequest()
-            .name("John Doe")
-            .email("john@email.com")
-            .gateway(PaymentCreateGateway.ASAAS_ORDER_PIX)
-    );
+api.payments().create(
+    "store-id",
+    new CreatePaymentRequest()
+        .setName("John Doe")
+        .setEmail("john@email.com")
+        .setGateway(PaymentCreateGateway.ASAAS_ORDER_PIX)
+);
 ```
 
 ---
@@ -195,10 +172,10 @@ CreatePaymentResponse payment =
 
 ## `CoreClient.Options`
 
-| Property | Type              |        Required        | Description                                                  |
-| -------- | ----------------- | :--------------------: | ------------------------------------------------------------ |
-| `mode`   | `CoreClient.Mode` |             ✅          | Defines the authentication mode (`PUBLIC` or `PRIVATE`).      |
-| `apiKey` | `String`          | Only in `PRIVATE` mode | API key used to authenticate requests.                       |
+| Property  | Type     | Required | Description                                                |
+| --------- | -------- | :------: | ---------------------------------------------------------- |
+| `apiKey`  | `String` | Optional | API key used to authenticate protected requests.           |
+| `baseURL` | `String` | Optional | Custom base URL (defaults to `https://api.cabrapi.com.br/v1`). |
 
 ---
 

@@ -45,22 +45,18 @@ public class ProductsModule {
     }
 
     public HttpResponse create(String storeId, CreateProductRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().post("/stores/" + storeId + "/products", input);
     }
 
     public HttpResponse update(String storeId, String productId, UpdateProductRequest input) throws Exception {
-        core.assertPrivate();
         return core.getHttp().put("/stores/" + storeId + "/products/" + productId, input);
     }
 
     public HttpResponse delete(String storeId, String productId) throws Exception {
-        core.assertPrivate();
         return core.getHttp().delete("/stores/" + storeId + "/products/" + productId);
     }
 
     public HttpResponse reorder(String storeId, List<String> productIds) throws Exception {
-        core.assertPrivate();
         Map<String, Object> body = new HashMap<>();
         body.put("productIds", productIds);
         return core.getHttp().put("/stores/" + storeId + "/products/reorder", body);
