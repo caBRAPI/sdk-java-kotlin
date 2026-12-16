@@ -59,49 +59,61 @@ public class HttpClient {
         return url;
     }
 
+    private boolean isSameHostAsBase(URL targetUrl) {
+        try {
+            URL base = new URL(baseURL);
+            return base.getHost() != null && base.getHost().equalsIgnoreCase(targetUrl.getHost());
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     private HttpResponse send(String method, String path, Object body, Map<String, Object> params) throws IOException {
         URL url = new URL(buildURL(path, params));
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod(method.toUpperCase());
-        conn.setConnectTimeout(timeout);
-        conn.setReadTimeout(timeout);
-        conn.setRequestProperty("Content-Type", "application/json");
-        conn.setRequestProperty("Accept", "application/json");
-        if (apiKey != null && !apiKey.isEmpty()) {
-            conn.setRequestProperty("Authorization", apiKey);
-        }
-        conn.setDoInput(true);
-
-        if (body != null && !method.equalsIgnoreCase("GET")) {
-            conn.setDoOutput(true);
-            String json = body instanceof String ? (String) body : Json.toJson(body);
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(json.getBytes(StandardCharsets.UTF_8));
+        try {
+            conn.setRequestMethod(method.toUpperCase());
+            conn.setConnectTimeout(timeout);
+            conn.setReadTimeout(timeout);
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setRequestProperty("Accept", "application/json");
+            if (apiKey != null && !apiKey.isEmpty() && isSameHostAsBase(url)) {
+                conn.setRequestProperty("Authorization", apiKey);
             }
-        }
+            conn.setDoInput(true);
 
-        int status = conn.getResponseCode();
-        InputStream is = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
-        String responseText = "";
-        if (is != null) {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = is.read(buf)) != -1) {
-                baos.write(buf, 0, n);
+            if (body != null && !method.equalsIgnoreCase("GET")) {
+                conn.setDoOutput(true);
+                String json = body instanceof String ? (String) body : Json.toJson(body);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(json.getBytes(StandardCharsets.UTF_8));
+                }
             }
-            responseText = new String(baos.toByteArray(), StandardCharsets.UTF_8);
-        }
 
-        Map<String, String> headers = new HashMap<>();
-        conn.getHeaderFields().forEach((key, values) -> {
-            if (key != null && values != null && !values.isEmpty()) {
-                headers.put(key, String.join(", ", values));
+            int status = conn.getResponseCode();
+            InputStream is = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
+            String responseText = "";
+            if (is != null) {
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) != -1) {
+                    baos.write(buf, 0, n);
+                }
+                responseText = new String(baos.toByteArray(), StandardCharsets.UTF_8);
             }
-        });
 
-        conn.disconnect();
-        return new HttpResponse(status, responseText, headers);
+            Map<String, String> headers = new HashMap<>();
+            conn.getHeaderFields().forEach((key, values) -> {
+                if (key != null && values != null && !values.isEmpty()) {
+                    headers.put(key, String.join(", ", values));
+                }
+            });
+
+            return new HttpResponse(status, responseText, headers);
+        } finally {
+            conn.disconnect();
+        }
     }
 
     public HttpResponse get(String path, Map<String, Object> params) throws IOException {

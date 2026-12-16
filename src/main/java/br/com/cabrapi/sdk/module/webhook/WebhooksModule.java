@@ -6,7 +6,7 @@ import br.com.cabrapi.sdk.model.webhook.*;
 import br.com.cabrapi.sdk.util.Json;
 
 import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -39,26 +39,36 @@ public class WebhooksModule {
         if (secret == null || secret.isEmpty()) {
             throw new IllegalArgumentException("SECRET_KEY_REQUIRED");
         }
-        if (payload == null || !payload.contains(":")) {
+        if (payload == null) {
             throw new IllegalArgumentException("INVALID_PAYLOAD_FORMAT");
         }
 
-        String[] parts = payload.split(":", 2);
-        String ivB64 = parts[0];
-        String encrypted = parts[1];
+        String[] parts = payload.split(":", -1);
+        if (parts.length != 3 || parts[0].isEmpty() || parts[1].isEmpty() || parts[2].isEmpty()) {
+            throw new IllegalArgumentException("INVALID_PAYLOAD_FORMAT");
+        }
 
-        byte[] iv = Base64.getDecoder().decode(ivB64);
-        byte[] encryptedBytes = Base64.getDecoder().decode(encrypted);
+        byte[] iv = Base64.getDecoder().decode(parts[0]);
+        byte[] encryptedBytes = Base64.getDecoder().decode(parts[1]);
+        byte[] tagBytes = Base64.getDecoder().decode(parts[2]);
+
+        if (iv.length != 12 || tagBytes.length != 16) {
+            throw new IllegalArgumentException("INVALID_PAYLOAD_FORMAT");
+        }
+
+        byte[] combined = new byte[encryptedBytes.length + tagBytes.length];
+        System.arraycopy(encryptedBytes, 0, combined, 0, encryptedBytes.length);
+        System.arraycopy(tagBytes, 0, combined, encryptedBytes.length, tagBytes.length);
 
         MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
         byte[] keyHash = sha256.digest(secret.getBytes(StandardCharsets.UTF_8));
 
         SecretKeySpec keySpec = new SecretKeySpec(keyHash, "AES");
-        IvParameterSpec ivSpec = new IvParameterSpec(iv);
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.DECRYPT_MODE, keySpec, ivSpec);
+        GCMParameterSpec gcmSpec = new GCMParameterSpec(128, iv);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, keySpec, gcmSpec);
 
-        byte[] decryptedBytes = cipher.doFinal(encryptedBytes);
+        byte[] decryptedBytes = cipher.doFinal(combined);
         String decrypted = new String(decryptedBytes, StandardCharsets.UTF_8);
 
         return Json.fromJson(decrypted, LinkedHashMap.class);

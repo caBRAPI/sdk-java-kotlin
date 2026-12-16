@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Security
+- Restricted `HttpClient` to only attach the `Authorization` header when the target URL host matches `baseURL`, preventing API key leakage to third-party hosts.
+
+### Fixed
+- Ensured `HttpURLConnection.disconnect()` is always called in a `finally` block in `HttpClient.send`.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
