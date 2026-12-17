@@ -49,7 +49,7 @@ Before adding the dependency to your project, configure the Maven repository usi
 <dependency>
     <groupId>br.com.cabrapi</groupId>
     <artifactId>sdk-java-kotlin</artifactId>
-    <version>1.0.0</version>
+    <version>1.2.0</version>
 </dependency>
 ```
 
@@ -71,7 +71,7 @@ repositories {
 }
 
 dependencies {
-    implementation("br.com.cabrapi:sdk-java-kotlin:1.0.0")
+    implementation("br.com.cabrapi:sdk-java-kotlin:1.2.0")
 }
 ```
 
@@ -114,7 +114,9 @@ Ideal for administrative operations and protected access to API resources.
 
 ```java
 import br.com.cabrapi.sdk.caBRAPI;
+import br.com.cabrapi.sdk.model.affiliate.*;
 import br.com.cabrapi.sdk.model.store.*;
+import java.util.Arrays;
 
 caBRAPI api = new caBRAPI("YOUR_API_KEY");
 
@@ -129,6 +131,23 @@ api.stores().create(
     new CreateStoreRequest()
         .setName("My Store")
         .setTemplate(StoreTemplate.PERSONALIZADO)
+);
+
+// List affiliates with statistics
+api.affiliates().get(
+    "store-id",
+    new GetAffiliatesRequest(1, 20)
+        .setStatus(AffiliateStatus.ativo)
+        .setStatistics(true)
+);
+
+// Create an affiliate
+api.affiliates().create(
+    "store-id",
+    new CreateAffiliateRequest("Jane Doe", "jane@example.com", "jane-doe")
+        .setCommissionRules(Arrays.asList(
+            new AffiliateCommissionRule(AffiliateCommissionRuleType.DEFAULT, 10.0, 0)
+        ))
 );
 ```
 
@@ -151,6 +170,9 @@ api.payments().create(
         .setEmail("john@email.com")
         .setGateway(PaymentCreateGateway.MERCADOPAGO_ORDER_PIX)
 );
+
+// Track affiliate click (public)
+api.affiliates().trackClick("store-id", "jane-doe");
 ```
 
 It is also possible to use Asaas as a payment gateway:
@@ -187,6 +209,7 @@ api.payments().create(
 | 📦 Products   | `ProductsModule`   |
 | 📁 Categories | `CategoriesModule` |
 | 🎫 Coupons    | `CouponsModule`    |
+| 🤝 Affiliates | `AffiliatesModule` |
 | 💳 Payments   | `PaymentsModule`   |
 | 📄 Pages      | `PagesModule`      |
 | 🔗 Webhooks   | `WebhooksModule`   |

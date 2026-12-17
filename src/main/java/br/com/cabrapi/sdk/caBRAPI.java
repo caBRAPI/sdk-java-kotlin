@@ -1,6 +1,7 @@
 package br.com.cabrapi.sdk;
 
 import br.com.cabrapi.sdk.client.CoreClient;
+import br.com.cabrapi.sdk.module.affiliate.AffiliatesModule;
 import br.com.cabrapi.sdk.module.category.CategoriesModule;
 import br.com.cabrapi.sdk.module.coupon.CouponsModule;
 import br.com.cabrapi.sdk.module.page.PagesModule;
@@ -18,6 +19,7 @@ public class caBRAPI {
 
     @Getter(AccessLevel.NONE)
     private final CoreClient core;
+    private final AffiliatesModule affiliates;
     private final ProductsModule products;
     private final StoresModule stores;
     private final WebhooksModule webhooks;
@@ -32,6 +34,7 @@ public class caBRAPI {
 
     public caBRAPI(CoreClient.Options options) {
         this.core = new CoreClient(options);
+        this.affiliates = new AffiliatesModule(core);
         this.products = new ProductsModule(core);
         this.stores = new StoresModule(core);
         this.webhooks = new WebhooksModule(core);

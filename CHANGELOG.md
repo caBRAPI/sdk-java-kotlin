@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- Added `AffiliatesModule` (`api.affiliates()`) supporting `get`, `create`, `update`, `delete`, and public `trackClick` (`POST /stores/:storeId/clicks`) endpoints.
+- Added strict Java/Kotlin affiliate DTOs and enums under `br.com.cabrapi.sdk.model.affiliate` (`Affiliate`, `AffiliateStatus`, `AffiliateCommissionRule`, `AffiliateCommissionRuleType`, `AffiliateStatistics`, `AffiliateMetrics`, `AffiliateMetricSeries`, `AffiliateMetricGraphPoint`, `GetAffiliatesRequest`, `GetAffiliatesResponse`, `CreateAffiliateRequest`, `CreateAffiliateResponse`, `UpdateAffiliateRequest`, `UpdateAffiliateResponse`, `DeleteAffiliateResponse`, `TrackAffiliateClickRequest`, `TrackAffiliateClickResponse`).
+- Added optional `nextCursor` and `hasMore` cursor-pagination fields to `Pagination`.
+- Added `AffiliatesModuleTest` unit test suite and `examples.affiliates.Affiliates` usage example.
+
 ### Security
 - Restricted `HttpClient` to only attach the `Authorization` header when the target URL host matches `baseURL`, preventing API key leakage to third-party hosts.
 

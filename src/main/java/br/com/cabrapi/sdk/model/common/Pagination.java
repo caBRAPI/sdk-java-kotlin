@@ -14,4 +14,6 @@ public class Pagination {
     private int limit;
     private int total;
     private int totalPages;
+    private String nextCursor;
+    private Boolean hasMore;
 }
